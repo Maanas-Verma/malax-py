@@ -1,10 +1,12 @@
 import Cocoa
 
-class StatusBarController {
+@MainActor
+class StatusBarController: NSObject {
     private var statusItem: NSStatusItem
 
-    init() {
+    override init() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        super.init()
 
         if let button = statusItem.button {
             button.image = NSImage(systemSymbolName: "bolt.fill", accessibilityDescription: nil)
@@ -15,6 +17,9 @@ class StatusBarController {
         menu.addItem(NSMenuItem.separator())
         menu.addItem(NSMenuItem(title: "Quit", action: #selector(quit), keyEquivalent: "q"))
         statusItem.menu = menu
+        
+        // Set target for menu items to self
+        menu.items.forEach { $0.target = self }
     }
 
     @objc func ping() {

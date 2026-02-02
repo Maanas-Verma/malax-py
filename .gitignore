@@ -15,3 +15,6 @@ __pycache__
 
 backend/build
 backend/dist
+
+.staging
+malax-py.dmg

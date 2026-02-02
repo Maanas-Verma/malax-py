@@ -4,7 +4,7 @@ set -e
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 BACKEND_DIR="$ROOT_DIR/backend"
 DIST_DIR="$BACKEND_DIR/dist"
-OUTPUT_DIR="$ROOT_DIR/app/MacMenubarApp/Resources"
+# We will just rely on the DIST_DIR/backend being there. The bundling script will move it.
 
 echo "→ Building backend with PyInstaller..."
 
@@ -23,10 +23,9 @@ pyinstaller \
   --onefile \
   --name backend \
   --clean \
+  --collect-all mlx \
+  --hidden-import mlx_lm \
   main.py
 
-mkdir -p "$OUTPUT_DIR"
-cp "$DIST_DIR/backend" "$OUTPUT_DIR/backend"
-
-echo "✓ Backend binary copied to app resources:"
-echo "  $OUTPUT_DIR/backend"
+echo "✓ Backend binary built at:"
+echo "  $DIST_DIR/backend"

@@ -7,4 +7,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         statusBarController = StatusBarController()
         BackendLauncher.start()
     }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        BackendLauncher.stop()
+    }
 }

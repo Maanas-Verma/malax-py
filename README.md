@@ -25,27 +25,31 @@ This application is designed to run on Apple Silicon Macs.
     cd malax-py
     ```
 
-2.  **Build the backend:**
-    This script will create a standalone executable for the Python backend.
+2.  **Build and Bundle the Application:**
+    This script will build both the backend and frontend, and package them into a DMG.
     ```bash
-    bash scripts/build_backend.sh
+    ./scripts/bundle_app.sh
     ```
+    
+    The final disk image will be located at `./malax-py.dmg`.
 
-3.  **Build the frontend:**
-    This will create the macOS application.
-    ```bash
-    swift build -c release
-    ```
-    The executable will be located at `.build/release/malax-py`.
+3.  **Install:**
+    Open `malax-py.dmg` and drag `malax-py` to your Applications folder.
 
-4.  **Run the application:**
-    First, start the backend:
+    > **Important:** You **MUST** drag the application to your Applications folder (or another local folder) before running it. Running directly from the DMG window may cause connection issues due to macOS security features (App Translocation).
+
+## Troubleshooting
+
+If the application starts but the backend seems unconnected:
+
+1.  **Check Location**: Ensure the app is NOT running from the DMG volume. Move it to `/Applications`.
+2.  **Check Logs**: Startup logs are written to a temporary file. You can view them by running:
     ```bash
-    ./.build/release/backend
+    cat $TMPDIR/malax-py-debug.log
     ```
-    Then, in another terminal, run the frontend:
+3.  **Manual Health Check**:
     ```bash
-    ./.build/release/malax-py
+    curl http://127.0.0.1:3333/health
     ```
 
 ## For Developers
@@ -68,13 +72,9 @@ To run the application in a development environment, follow these steps:
     pip install -r requirements.txt
     ```
 
-2.  **Start the backend server:**
-    ```bash
-    python main.py &
-    ```
-
-3.  **Run the frontend application:**
-    In the root of the project, run:
+2.  **Run the application:**
+    You can run the frontend using `swift run`. It will attempt to look for the bundled backend first, and if not found, it will fallback to executing `python3 backend/main.py`.
+    
     ```bash
     swift run
     ```
@@ -83,17 +83,15 @@ To run the application in a development environment, follow these steps:
 
 To build the application for distribution:
 
-1.  **Build the backend:**
-    ```bash
-    bash scripts/build_backend.sh
-    ```
+```bash
+./scripts/bundle_app.sh
+```
 
-2.  **Build the frontend:**
-    ```bash
-    swift build -c release
-    ```
-
-The final executables for the backend and frontend will be in the `.build/release` directory.
+This script handles:
+1. Building the backend with PyInstaller.
+2. Building the frontend with Swift.
+3. Creating the `.app` bundle structure.
+4. Packaging it into a `.dmg`.
 
 ## Welcome!
 

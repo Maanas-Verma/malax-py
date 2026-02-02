@@ -11,12 +11,14 @@ This file contains specific information about the `malax-py` repository.
 
 ## Build Process
 
-*   **Frontend**: Can be built using `swift build` after specifying `platforms: [.macOS(.v11)]` in `Package.swift`. The final executable is in `.build/debug/` or `.build/release/`.
-*   **Backend**: Can be built into a standalone executable using `scripts/build_backend.sh`, which uses PyInstaller.
+*   **Bundling**: The primary build release artifact is a `.dmg` file created via `scripts/bundle_app.sh`.
+    *   This script handles building the backend (PyInstaller), frontend (Swift), signing with `Entitlements.plist`, and creating the DMG.
+*   **Frontend**: Can be built using `swift build` after specifying `platforms: [.macOS(.v11)]` in `Package.swift`.
+*   **Backend**: Built into a standalone executable using `scripts/build_backend.sh` (PyInstaller), which is then bundled into the app resources.
 
 ## Development
 
-*   **Backend Server**: Run `python backend/main.py`. The server starts on `http://127.0.0.1:3333`.
+*   **Backend Server**: Run `python backend/main.py` or rely on validity of `BackendLauncher` fallback.
 *   **Backend Endpoints**:
     *   `GET /health`: Returns the status of the server.
     *   `POST /generate`: Takes a `prompt` and returns a generated text.
@@ -25,4 +27,6 @@ This file contains specific information about the `malax-py` repository.
 
 ## Notes
 
-*   The project contains some outdated scripts (`run_dev.sh`, `build_backend.sh`) that refer to a non-existent Xcode project in an `app` directory. The primary way to build and run is via Swift Package Manager and manual Python execution.
+*   The project uses a unified bundling script `scripts/bundle_app.sh` to generate the final DMG.
+*   The backend process is managed by the Swift app (`BackendLauncher`), running as a subprocess.
+*   **Connectivity**: The backend binds to `0.0.0.0:3333` to insure connectivity. The Swift app expects to find it on localhost. Debug logs are available in `$TMPDIR`.
